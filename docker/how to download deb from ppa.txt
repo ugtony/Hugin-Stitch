@@ -1,0 +1,33 @@
+好的，這是一個非常常見的情況。當 add-apt-repository 因為防火牆而被阻擋時，最好的解決方法是手動下載 PPA 中的 .deb 套件檔案，然後在 Dockerfile 中直接安裝它們。
+
+這個方法需要兩個步驟：
+
+在本機（或任何有網路存取權限的機器上）下載必要的 .deb 檔案。
+
+修改 Dockerfile，將這些檔案複製到映像中並進行安裝。
+
+步驟一：下載 Hugin 的 .deb 檔案
+您需要從 PPA 的網頁上手動下載適用於 Ubuntu 22.04 (Jammy Jellyfish) 的套件。
+
+前往 PPA 頁面：https://launchpad.net/~ubuntuhandbook1/+archive/ubuntu/apps
+
+點擊 "View package details"。
+
+在篩選框中輸入 hugin，找到 hugin 套件。
+
+展開套件資訊，找到 "Jammy" 的發行版。您會看到一系列的檔案。
+
+建立一個資料夾（例如 hugin_debs），然後下載以下針對 amd64 架構的檔案：
+
+hugin_2022.0.0+dfsg-1~ubuntu22.04.1_amd64.deb
+
+hugin-data_2022.0.0+dfsg-1~ubuntu22.04.1_all.deb
+
+hugin-tools_2022.0.0+dfsg-1~ubuntu22.04.1_amd64.deb
+
+libpano13-3_2022.0.0+dfsg-1~ubuntu22.04.1_amd64.deb
+
+重要提示：版本號 (2022.0.0...) 可能會隨著時間更新，請從網頁上下載最新的版本，並在後續的 Dockerfile 中使用對應的檔名。
+
+
+libvigra11套件也要做一次

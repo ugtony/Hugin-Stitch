@@ -1,0 +1,28 @@
+# 使用 Ubuntu 22.04 作為基礎映像
+FROM ubuntu:22.04
+
+# 設定環境變數，避免互動式提示
+ENV DEBIAN_FRONTEND=noninteractive
+
+# 更新套件庫並安裝必要套件
+RUN apt-get update && \
+    apt-get install -y software-properties-common wget && \
+    rm -rf /var/lib/apt/lists/*
+
+# 新增 Hugin PPA 並安裝
+RUN add-apt-repository ppa:ubuntuhandbook1/apps && \
+    apt-get update && \
+    apt-get install -y hugin && \
+    rm -rf /var/lib/apt/lists/*
+
+# 建立一個非 root 使用者
+RUN useradd -ms /bin/bash huginuser
+
+# 切換到非 root 使用者
+USER huginuser
+
+# 設定工作目錄
+WORKDIR /home/huginuser
+
+# 設定預設指令
+CMD ["hugin"]

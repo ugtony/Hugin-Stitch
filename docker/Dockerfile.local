@@ -1,0 +1,46 @@
+# 使用 Ubuntu 22.04 作為基礎映像
+FROM ubuntu:22.04
+
+# 設定環境變數，避免互動式提示
+ENV DEBIAN_FRONTEND=noninteractive
+
+# 更新套件庫並安裝 Hugin 的「官方」依賴套件
+# libvigra11 已從此列表中移除
+RUN apt-get update && \
+    apt-get install -y --no-install-recommends \
+    libboost-filesystem1.74.0 \
+    libglew2.2 \
+    libglu1-mesa \
+    libgomp1 \
+    libimage-exiftool-perl \
+    libjpeg-turbo8 \
+    liblzma5 \
+    libopenexr25 \
+    libpng16-16 \
+    libswscale5 \
+    libtiff5 \
+    python3 \
+    zlib1g \
+    && rm -rf /var/lib/apt/lists/*
+
+# 將預先下載的所有 .deb 檔案複製到容器中
+COPY hugin_debs/ /tmp/hugin_debs/
+
+# 使用 apt 安裝本地的 .deb 檔案
+# 'apt' 會自動從本地檔案中解決 hugin -> libvigra11 的相依性
+RUN apt-get update && \
+    apt install -y /tmp/hugin_debs/*.deb && \
+    rm -rf /var/lib/apt/lists/* && \
+    rm -rf /tmp/hugin_debs
+
+# 建立一個非 root 使用者
+RUN useradd -ms /bin/bash huginuser
+
+# 切換到非 root 使用者
+USER huginuser
+
+# 設定工作目錄
+WORKDIR /home/huginuser
+
+# 設定預設指令
+CMD ["hugin"]
